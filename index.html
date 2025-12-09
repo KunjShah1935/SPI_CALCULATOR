@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SPI Counter / Theory–Practical Marks Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #4f46e5, #020617);
+      padding: 20px;
+      transition: filter 0.2s ease;
+    }
+
+    /* Blur the main content when popup is open */
+    body.blurred .card {
+      filter: blur(4px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 1050px;
+      background: rgba(15, 23, 42, 0.98);
+      color: #f9fafb;
+      border-radius: 20px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      backdrop-filter: blur(12px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(96, 165, 250, 0.6);
+      color: #bfdbfe;
+      white-space: nowrap;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.8);
+    }
+
+    th {
+      font-weight: 600;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f9fafb;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input[readonly] {
+      background: rgba(15, 23, 42, 0.8);
+      color: #e5e7eb;
+      border-style: dashed;
+    }
+
+    input[disabled] {
+      background: rgba(15, 23, 42, 0.7);
+      color: #6b7280;
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+
+    input::placeholder {
+      color: #6b7280;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.7);
+    }
+
+    .row-index {
+      width: 32px;
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.85rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: #4f46e5;
+      color: #e5e7eb;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #6366f1;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 1);
+      border-color: rgba(75, 85, 99, 0.9);
+      color: #e5e7eb;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(31, 41, 55, 1);
+      border-color: rgba(148, 163, 184, 0.9);
+      box-shadow: none;
+    }
+
+    .btn-icon {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fca5a5;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn-icon:hover {
+      background: rgba(239, 68, 68, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .left-actions,
+    .right-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #d1d5db;
+      flex-wrap: wrap;
+    }
+
+    .stats span {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 1);
+      border: 1px solid rgba(55, 65, 81, 1);
+    }
+
+    .spi-value {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fbbf24;
+    }
+
+    .error {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #fca5a5;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      line-height: 1.4;
+    }
+
+    .note code {
+      background: rgba(15, 23, 42, 1);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(55, 65, 81, 1);
+      font-size: 0.75rem;
+    }
+
+    /* Footer text */
+    .footer-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    /* Popup overlay */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .popup-card {
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 20px;
+      padding: 24px 26px 20px;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      text-align: center;
+    }
+
+    .popup-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .popup-text {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      margin-bottom: 14px;
+    }
+
+    .popup-spi {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #fbbf24;
+      margin-bottom: 10px;
+    }
+
+    .popup-note {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 800px) {
+      .card {
+        padding: 18px 14px 16px;
+      }
+
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .card-header h1 {
+        font-size: 1.35rem;
+      }
+
+      th, td {
+        padding: 8px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h1>SPI Counter (Theory / Practical)</h1>
+        <p class="subtitle">
+          First choose <strong>Theory</strong> or <strong>Practical</strong> for each subject.
+          <br />
+          Theory: Total = IA + Midsem + Endsem / 2 &nbsp;&nbsp;|&nbsp;&nbsp;
+          Practical: Total = IA (Lab Work) + Endsem
+        </p>
+      </div>
+      <div class="badge">
+        SPI = Σ (credits × grade point) / Σ credits
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Type</th>
+            <th>Subject Name</th>
+            <th>Credits</th>
+            <th>IA / Lab Work</th>
+            <th>Midsem (Theory)</th>
+            <th>Endsem</th>
+            <th>Total</th>
+            <th style="text-align:center;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="subjects-body">
+          <!-- Rows will be inserted by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-row">
+      <div class="left-actions">
+        <button class="btn-ghost btn" id="add-row-btn">+ Add Subject</button>
+        <button class="btn-ghost btn" id="clear-all-btn">Clear All</button>
+      </div>
+
+      <div class="right-actions">
+        <button class="btn" id="calc-btn">Calculate SPI</button>
+        <button class="btn-ghost btn" id="pdf-btn">Download PDF</button>
+        <div class="stats" id="stats">
+          <span>SPI: <span class="spi-value" id="spi-value">--</span></span>
+          <span>Total Credits: <strong id="total-credits">0</strong></span>
+          <span>Subjects (valid): <strong id="subject-count">0</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="error-message" class="error"></div>
+
+    <p class="note">
+      <strong>Per-subject total:</strong><br /><br>
+      <code>Theory → Total = IA + Midsem + Endsem / 2</code><br /><br>
+      <code>Practical → Total = IA (Lab Work) + Endsem</code><br /><br />
+
+      <strong>Grade point mapping (from Total Marks):</strong><br /><br>
+      <code>&lt; 40 → 0</code>,
+      <code>40–49 → 6</code>,
+      <code>50–59 → 7</code>,
+      <code>60–69 → 8</code>,
+      <code>70–79 → 9</code>,
+      <code>80–100 → 10</code><br /><br>
+
+      <strong>Grade letter mapping (from grade point):</strong><br /><br>
+      <code>10 → O</code>,
+      <code>9 → A+</code>,
+      <code>8 → A</code>,
+      <code>7 → B+</code>,
+      <code>6 → B</code>,
+      <code>5 → C</code>,
+      <code>4 → P</code>,
+      <code>else → F</code>
+    </p>
+
+    <p class="footer-note">Created by Kunj Shah</p>
+  </div>
+
+  <!-- POPUP OVERLAY FOR TOTAL SPI -->
+  <div id="spi-popup" class="popup-overlay hidden">
+    <div class="popup-card">
+      <div class="popup-title">Your Total SPI</div>
+      <div class="popup-text">Based on all valid subjects and credits:</div>
+      <div class="popup-spi" id="popup-spi-value">0.00</div>
+      <div class="popup-note">
+        Note: This result is not guaranteed; it is just an assumption.
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:4px;">
+        <button class="btn" id="close-popup-btn">OK</button>
+        <button class="btn-ghost btn" id="popup-pdf-btn">Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- jsPDF CDN for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    const subjectsBody = document.getElementById("subjects-body");
+    const addRowBtn = document.getElementById("add-row-btn");
+    const clearAllBtn = document.getElementById("clear-all-btn");
+    const calcBtn = document.getElementById("calc-btn");
+    const pdfBtn = document.getElementById("pdf-btn");
+    const spiValueEl = document.getElementById("spi-value");
+    const totalCreditsEl = document.getElementById("total-credits");
+    const subjectCountEl = document.getElementById("subject-count");
+    const errorEl = document.getElementById("error-message");
+
+    // Popup elements
+    const popupOverlay = document.getElementById("spi-popup");
+    const popupSpiValueEl = document.getElementById("popup-spi-value");
+    const closePopupBtn = document.getElementById("close-popup-btn");
+    const popupPdfBtn = document.getElementById("popup-pdf-btn");
+
+    // Convert total marks → grade point according to your ranges
+    function marksToGradePoint(totalMarks) {
+      if (totalMarks < 39.5) return 0;
+      if (totalMarks < 49.5) return 6;
+      if (totalMarks < 59.5) return 7;
+      if (totalMarks < 69.5) return 8;
+      if (totalMarks < 79.5) return 9;
+      return 10; // 80–100 (or above)
+    }
+
+    // Convert grade point → letter
+    function gradePointToLetter(gp) {
+      if (gp === 10) return "O";
+      if (gp === 9) return "A+";
+      if (gp === 8) return "A";
+      if (gp === 7) return "B+";
+      if (gp === 6) return "B";
+      if (gp === 5) return "C";
+      if (gp === 4) return "P";
+      return "F";
+    }
+
+    // Create a single table row
+    function createRow(index) {
+      const tr = document.createElement("tr");
+
+      tr.innerHTML = `
+        <td class="row-index">${index}</td>
+        <td>
+          <select class="subject-type">
+            <option value="Theory" selected>Theory</option>
+            <option value="Practical">Practical</option>
+          </select>
+        </td>
+        <td>
+          <input type="text" class="subject-name" placeholder="e.g., Data Structures" />
+        </td>
+        <td>
+          <input type="number" class="subject-credits" min="0" step="0.5" placeholder="e.g., 4" />
+        </td>
+        <td>
+          <input type="number" class="ia-marks" min="0" max="100" step="0.5" placeholder="IA / Lab" />
+        </td>
+        <td>
+          <input type="number" class="mid-marks" min="0" max="100" step="0.5" placeholder="Mid" />
+        </td>
+        <td>
+          <input type="number" class="end-marks" min="0" max="100" step="0.5" placeholder="End" />
+        </td>
+        <td>
+          <input type="number" class="total-marks" readonly placeholder="0.0" />
+        </td>
+        <td style="text-align:center;">
+          <button type="button" class="btn-icon remove-row-btn">✕</button>
+        </td>
+      `;
+
+      // Remove row handler
+      tr.querySelector(".remove-row-btn").addEventListener("click", () => {
+        tr.remove();
+        renumberRows();
+        autoUpdateCounts();
+        autoUpdateTotals();
+      });
+
+      // Type change handler (Theory / Practical)
+      tr.querySelector(".subject-type").addEventListener("change", () => {
+        onTypeChange(tr);
+        autoUpdateCounts();
+      });
+
+      // Whenever marks change, update row total
+      ["ia-marks", "mid-marks", "end-marks"].forEach(cls => {
+        tr.querySelector("." + cls).addEventListener("input", () => {
+          updateRowTotal(tr);
+          autoUpdateCounts();
+        });
+      });
+
+      // Initial type setup (default Theory)
+      onTypeChange(tr);
+
+      return tr;
+    }
+
+    // Enable/disable Midsem based on type
+    function onTypeChange(row) {
+      const type = row.querySelector(".subject-type").value;
+      const midInput = row.querySelector(".mid-marks");
+
+      if (type === "Practical") {
+        midInput.value = "";
+        midInput.disabled = true;
+        midInput.placeholder = "N/A";
+      } else {
+        midInput.disabled = false;
+        midInput.placeholder = "Mid";
+      }
+
+      updateRowTotal(row);
+    }
+
+    // Update the total marks cell for a row
+    function updateRowTotal(row) {
+      const type = row.querySelector(".subject-type").value;
+      const ia = parseFloat(row.querySelector(".ia-marks").value) || 0;
+      const midRaw = row.querySelector(".mid-marks").value;
+      const mid = parseFloat(midRaw);
+      const end = parseFloat(row.querySelector(".end-marks").value) || 0;
+
+      let total = 0;
+      if (type === "Theory") {
+        // Theory: IA + Mid + End/2
+        const midSafe = isNaN(mid) ? 0 : mid;
+        total = ia + midSafe + end / 2;
+      } else {
+        // Practical: IA (Lab Work) + End
+        total = ia + end;
+      }
+
+      const totalInput = row.querySelector(".total-marks");
+      totalInput.value = total ? total.toFixed(2) : "";
+    }
+
+    // Renumber the first column (#) after add/remove
+    function renumberRows() {
+      Array.from(subjectsBody.querySelectorAll("tr")).forEach((row, idx) => {
+        const cell = row.querySelector(".row-index");
+        if (cell) cell.textContent = idx + 1;
+      });
+    }
+
+    // Add new blank row
+    function addRow() {
+      const rowCount = subjectsBody.querySelectorAll("tr").length;
+      const tr = createRow(rowCount + 1);
+      subjectsBody.appendChild(tr);
+    }
+
+    // Clear everything
+    function clearAll() {
+      subjectsBody.innerHTML = "";
+      spiValueEl.textContent = "--";
+      totalCreditsEl.textContent = "0";
+      subjectCountEl.textContent = "0";
+      errorEl.textContent = "";
+      // Add back some empty rows
+      for (let i = 0; i < 4; i++) {
+        addRow();
+      }
+    }
+
+    // Compute SPI and per-subject details (reusable)
+    function computeResults() {
+      const rows = Array.from(subjectsBody.querySelectorAll("tr"));
+      let totalCredits = 0;
+      let totalWeighted = 0;
+      let validSubjects = 0;
+      const details = [];
+
+      rows.forEach(row => {
+        const type = row.querySelector(".subject-type").value;
+        const name = row.querySelector(".subject-name").value.trim() || "Subject";
+        const creditsInput = row.querySelector(".subject-credits");
+        const iaInput = row.querySelector(".ia-marks");
+        const midInput = row.querySelector(".mid-marks");
+        const endInput = row.querySelector(".end-marks");
+
+        const credits = parseFloat(creditsInput.value);
+        const ia = parseFloat(iaInput.value);
+        const mid = parseFloat(midInput.value);
+        const end = parseFloat(endInput.value);
+
+        // Credits must be valid
+        if (isNaN(credits) || credits <= 0) return;
+
+        let totalMarks;
+        if (type === "Theory") {
+          if (isNaN(ia) || isNaN(mid) || isNaN(end)) return;
+          totalMarks = ia + mid + end / 2;
+        } else {
+          if (isNaN(ia) || isNaN(end)) return;
+          totalMarks = ia + end;
+        }
+
+        const gradePoint = marksToGradePoint(totalMarks);
+        const gradeLetter = gradePointToLetter(gradePoint);
+
+        totalCredits += credits;
+        totalWeighted += credits * gradePoint;
+        validSubjects++;
+
+        details.push({
+          type,
+          name,
+          credits,
+          ia: isNaN(ia) ? null : ia,
+          mid: type === "Theory" ? (isNaN(mid) ? null : mid) : null,
+          end: isNaN(end) ? null : end,
+          totalMarks,
+          gradePoint,
+          gradeLetter
+        });
+      });
+
+      if (validSubjects === 0 || totalCredits === 0) {
+        return { success: false };
+      }
+
+      const spi = totalWeighted / totalCredits;
+      return {
+        success: true,
+        spi,
+        totalCredits,
+        validSubjects,
+        details
+      };
+    }
+
+    // Calculate SPI and show popup
+    function calculateSPIAndShowPopup() {
+      errorEl.textContent = "";
+      const result = computeResults();
+
+      if (!result.success) {
+        spiValueEl.textContent = "--";
+        totalCreditsEl.textContent = "0";
+        subjectCountEl.textContent = "0";
+        errorEl.textContent =
+          "Please fill at least one subject with type, valid credits, and required marks.";
+        return;
+      }
+
+      const { spi, totalCredits, validSubjects } = result;
+      const spiRounded = spi.toFixed(2);
+
+      spiValueEl.textContent = spiRounded;
+      totalCreditsEl.textContent = totalCredits.toString();
+      subjectCountEl.textContent = validSubjects.toString();
+
+      // Show popup with SPI and blur background
+      popupSpiValueEl.textContent = spiRounded;
+      popupOverlay.classList.remove("hidden");
+      document.body.classList.add("blurred");
+    }
+
+    // Generate PDF with subject-wise marks and grades
+    function generatePDF() {
+      errorEl.textContent = "";
+      const result = computeResults();
+
+      if (!result.success) {
+        errorEl.textContent =
+          "Please fill at least one subject with type, valid credits, and required marks before downloading PDF.";
+        return;
+      }
+
+      const { spi, totalCredits, validSubjects, details } = result;
+      const spiRounded = spi.toFixed(2);
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      let y = 15;
+
+      doc.setFontSize(16);
+      doc.text("SPI Report (Assumption Only)", 105, y, { align: "center" });
+      y += 10;
+
+      doc.setFontSize(11);
+      doc.text(`SPI: ${spiRounded}`, 14, y); y += 6;
+      doc.text(`Total Credits: ${totalCredits}`, 14, y); y += 6;
+      doc.text(`Valid Subjects: ${validSubjects}`, 14, y); y += 10;
+
+      doc.setFontSize(12);
+      doc.text("Subject-wise Details", 14, y);
+      y += 7;
+      doc.setFontSize(10);
+
+      details.forEach((row, idx) => {
+        if (y > 270) { // new page if near bottom
+          doc.addPage();
+          y = 15;
+        }
+        const line = `${idx + 1}. ${row.name} [${row.type}]  |  Total: ${row.totalMarks.toFixed(2)}  |  Grade: ${row.gradeLetter} (${row.gradePoint})`;
+        doc.text(line, 14, y);
+        y += 6;
+      });
+
+      y += 8;
+      if (y > 270) {
+        doc.addPage();
+        y = 15;
+      }
+
+      doc.setFontSize(11);
+      doc.text(`Final SPI: ${spiRounded}`, 14, y);
+      y += 8;
+
+      doc.setFontSize(10);
+      const disclaimer = "Note: This SPI and grade report is not guaranteed. It is just an assumption based on the marks you entered and the conversion rules used in this tool.";
+      const lines = doc.splitTextToSize(disclaimer, 180);
+      doc.text(lines, 14, y);
+
+      doc.save("spi_report.pdf");
+    }
+
+    // Count subjects having valid data (for small counter)
+    function autoUpdateCounts() {
+      const rows = Array.from(subjectsBody.querySelectorAll("tr"));
+      const validCount = rows.filter(row => {
+        const type = row.querySelector(".subject-type").value;
+        const creditsInput = row.querySelector(".subject-credits");
+        const iaInput = row.querySelector(".ia-marks");
+        const midInput = row.querySelector(".mid-marks");
+        const endInput = row.querySelector(".end-marks");
+
+        const credits = parseFloat(creditsInput.value);
+        const ia = parseFloat(iaInput.value);
+        const mid = parseFloat(midInput.value);
+        const end = parseFloat(endInput.value);
+
+        if (isNaN(credits) || credits <= 0) return false;
+
+        if (type === "Theory") {
+          return !isNaN(ia) && !isNaN(mid) && !isNaN(end);
+        } else {
+          // Practical: only IA & End required
+          return !isNaN(ia) && !isNaN(end);
+        }
+      }).length;
+
+      subjectCountEl.textContent = validCount.toString();
+    }
+
+    // Recalculate all row totals (useful after bulk changes)
+    function autoUpdateTotals() {
+      Array.from(subjectsBody.querySelectorAll("tr")).forEach(row => {
+        updateRowTotal(row);
+      });
+    }
+
+    // Attach events
+    addRowBtn.addEventListener("click", () => {
+      addRow();
+    });
+    clearAllBtn.addEventListener("click", clearAll);
+
+    calcBtn.addEventListener("click", () => {
+      autoUpdateTotals();
+      calculateSPIAndShowPopup();
+    });
+
+    pdfBtn.addEventListener("click", () => {
+      autoUpdateTotals();
+      generatePDF();
+    });
+
+    // popup "Download PDF" button
+    popupPdfBtn.addEventListener("click", () => {
+      autoUpdateTotals();
+      generatePDF();
+    });
+
+    // Live update subject count when user types
+    subjectsBody.addEventListener("input", (e) => {
+      if (
+        e.target.classList.contains("subject-credits") ||
+        e.target.classList.contains("ia-marks") ||
+        e.target.classList.contains("mid-marks") ||
+        e.target.classList.contains("end-marks")
+      ) {
+        autoUpdateCounts();
+      }
+    });
+
+    // Popup close: button
+    closePopupBtn.addEventListener("click", () => {
+      popupOverlay.classList.add("hidden");
+      document.body.classList.remove("blurred");
+    });
+
+    // Popup close: click outside card
+    popupOverlay.addEventListener("click", (e) => {
+      if (e.target === popupOverlay) {
+        popupOverlay.classList.add("hidden");
+        document.body.classList.remove("blurred");
+      }
+    });
+
+    // Popup close: Esc key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        popupOverlay.classList.add("hidden");
+        document.body.classList.remove("blurred");
+      }
+    });
+
+    // Initialize with some empty rows
+    for (let i = 0; i < 4; i++) {
+      addRow();
+    }
+  </script>
+</body>
+</html>
